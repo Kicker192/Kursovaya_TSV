@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Книга рецептов{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if not ingredients %}<p>Чтобы заполнить состав, добавьте продукты в <a href="/ingredients" target="_blank" rel="noopener">справочник ингредиентов</a> и нажмите «Добавить строку».</p>{% endif %}
+<form class="panel stack" action="{{ action }}" method="post">
+    <label>Название<input name="name" value="{{ recipe.name }}" required maxlength="120"></label>
+    <label>Приготовление<textarea name="description" rows="6" required maxlength="10000">{{ recipe.description }}</textarea></label>
+    <label>Время, минут<input name="cooking_time" type="number" min="1" value="{{ recipe.cooking_time }}" required></label>
+    <h2>Состав</h2>
+    {% for row in rows %}
+    <fieldset class="portion">
+        <legend>Строка {{ loop.index }}</legend>
+        <label>Ингредиент
+            <select name="ingredient_id">
+                <option value="">Выберите ингредиент</option>
+                {% set known = namespace(found=false) %}
+                {% for item in ingredients %}
+                {% if item.id|string == row.ingredient_id|string %}{% set known.found = true %}{% endif %}
+                <option value="{{ item.id }}" {% if item.id|string == row.ingredient_id|string %}selected{% endif %}>{{ item.name }}</option>
+                {% endfor %}
+                {% if row.ingredient_id and not known.found %}
+                <option value="{{ row.ingredient_id }}" selected>Недоступен (№ {{ row.ingredient_id }})</option>
+                {% endif %}
+            </select>
+        </label>
+        <label>Количество<input name="quantity" inputmode="decimal" value="{{ row.quantity }}" placeholder="Например, 0,5"></label>
+        <label>Единица измерения
+            {% set selected_unit = "шт." if row.unit|trim == "шт" else row.unit|trim %}
+            <select name="unit">
+                <option value="">Выберите единицу</option>
+                {% for unit in allowed_units %}
+                <option value="{{ unit }}" {% if selected_unit == unit %}selected{% endif %}>{{ unit }}</option>
+                {% endfor %}
+                {% if selected_unit and selected_unit not in allowed_units %}
+                <option value="{{ selected_unit }}" selected>Замените «{{ selected_unit }}»</option>
+                {% endif %}
+            </select>
+        </label>
+        <button class="secondary" name="command" value="remove-{{ loop.index0 }}" formnovalidate>Убрать строку</button>
+    </fieldset>
+    {% endfor %}
+    <div class="actions">
+        <button name="command" value="save">Сохранить</button>
+        <button class="secondary" name="command" value="add" formnovalidate>Добавить строку</button>
+        <a href="/">Отмена</a>
+    </div>
+</form>
+{% endblock %}

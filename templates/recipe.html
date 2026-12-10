@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ recipe.name }} · Книга рецептов{% endblock %}
+{% block content %}
+<h1>{{ recipe.name }}</h1>
+<p class="muted">На приготовление уйдёт {{ recipe.cooking_time }} мин.</p>
+<div class="panel">
+    <h2>Ингредиенты</h2>
+    <ul>{% for item in recipe.ingredients %}<li>{{ item.name }} ({{ item.quantity }} {{ item.unit }})</li>{% endfor %}</ul>
+    <h2>Приготовление</h2>
+    <p class="instructions">{{ recipe.description }}</p>
+</div>
+<p class="actions"><a class="button" href="/recipes/{{ recipe.id }}/edit">Изменить</a>
+<a class="danger" href="/recipes/{{ recipe.id }}/delete">Удалить рецепт</a></p>
+{% endblock %}

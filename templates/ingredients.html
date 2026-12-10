@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ингредиенты · Книга рецептов{% endblock %}
+{% block content %}
+<div class="heading"><h1>Ингредиенты</h1><a class="button" href="/ingredients/new">Добавить ингредиент</a></div>
+{% if ingredients %}
+<table>
+<thead><tr><th scope="col">Название</th><th scope="col">Действия</th></tr></thead>
+<tbody>
+{% for item in ingredients %}
+<tr><td>{{ item.name }}</td><td class="actions"><a href="/ingredients/{{ item.id }}/edit">Изменить</a><a class="danger" href="/ingredients/{{ item.id }}/delete">Удалить</a></td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}<p>Справочник пока пуст.</p>{% endif %}
+{% endblock %}

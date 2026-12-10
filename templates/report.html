@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Отчёт · Книга рецептов{% endblock %}
+{% block content %}
+<h1>Использование ингредиентов</h1>
+<p>Всего рецептов: {{ report.recipe_count }}</p>
+{% if report.ingredients %}
+<table>
+<thead><tr><th scope="col">Ингредиент</th><th scope="col">Количество рецептов</th></tr></thead>
+<tbody>
+{% for item in report.ingredients %}<tr><td>{{ item.name }}</td><td>{{ item.recipe_count }}</td></tr>{% endfor %}
+</tbody>
+</table>
+{% else %}<p>Справочник пока пуст.</p>{% endif %}
+{% endblock %}

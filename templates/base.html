@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Книга рецептов{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+    <nav aria-label="Главное меню">
+        <a class="brand" href="/">Книга рецептов</a>
+        <div><a href="/">Рецепты</a><a href="/ingredients">Ингредиенты</a><a href="/report">Отчёт</a></div>
+    </nav>
+</header>
+<main>
+    {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

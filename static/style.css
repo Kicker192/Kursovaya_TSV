@@ -1,0 +1,37 @@
+:root { color-scheme: light; --ink: #252a22; --green: #29563d; --edge: #d7ddcf; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f7ef; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+header { background: #e6eddc; border-bottom: 1px solid var(--edge); }
+nav, main { max-width: 68rem; margin: auto; padding: 1rem 1.4rem; }
+nav, .heading, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem 1.2rem; }
+nav, .heading { justify-content: space-between; }
+nav div { display: flex; flex-wrap: wrap; gap: 1rem; }
+.brand { font: bold 1.4rem Georgia, serif; text-decoration: none; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.2; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 1rem 0; }
+h2 { margin: 0 0 .5rem; }
+a { color: var(--green); text-underline-offset: .2em; }
+button, .button { font: inherit; cursor: pointer; text-decoration: none; color: white; background: var(--green); border: 1px solid var(--green); border-radius: .45rem; padding: .55rem .9rem; }
+.secondary { color: var(--green); background: white; }
+.danger { color: #922c25; }
+.delete { background: #922c25; border-color: #922c25; }
+.panel, table { background: #fff; border: 1px solid var(--edge); border-radius: .7rem; }
+.panel { padding: 1.15rem; margin-bottom: 1rem; overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem; }
+.filters label { flex: 1 1 9rem; }
+.stack, label { display: grid; gap: .35rem; }
+.stack, label { grid-template-columns: minmax(0, 1fr); }
+.stack { gap: 1rem; }
+input, textarea, select { width: 100%; min-width: 0; font: inherit; color: inherit; background: white; border: 1px solid #8a9583; border-radius: .35rem; padding: .5rem; }
+textarea { resize: vertical; max-width: 100%; }
+.portion { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: .6rem; min-width: 0; margin-inline: 0; border: 1px solid var(--edge); }
+table { width: 100%; border-spacing: 0; }
+th, td { padding: .7rem 1rem; text-align: left; overflow-wrap: anywhere; }
+td { border-top: 1px solid var(--edge); }
+.muted { color: #515d4e; }
+.instructions { white-space: pre-wrap; }
+.notice, .error { padding: .75rem 1rem; border-radius: .35rem; }
+.notice { background: #e5f0dc; }
+.error { background: #f9e4df; color: #792a24; }
+@media (max-width: 42rem) { .portion { grid-template-columns: minmax(0, 1fr); } }

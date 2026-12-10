@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ингредиент · Книга рецептов{% endblock %}
+{% block content %}
+<h1>{% if ingredient_id is none %}Новый ингредиент{% else %}Изменить ингредиент{% endif %}</h1>
+<form class="panel stack" method="post">
+    <label>Название<input name="name" value="{{ name }}" maxlength="120" required></label>
+    <div class="actions"><button>Сохранить</button><a href="/ingredients">Отмена</a></div>
+</form>
+{% endblock %}

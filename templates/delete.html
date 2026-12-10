@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение удаления{% endblock %}
+{% block content %}
+<h1>Удалить «{{ item.name }}»?</h1>
+<form class="actions" method="post">
+    <button class="delete">Удалить</button>
+    {% if group == "recipes" %}<a href="/recipes/{{ item.id }}">Отмена</a>
+    {% else %}<a href="/ingredients">Отмена</a>{% endif %}
+</form>
+{% endblock %}

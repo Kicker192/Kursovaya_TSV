@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Рецепты · Книга рецептов{% endblock %}
+{% block content %}
+<div class="heading"><h1>Рецепты</h1><a class="button" href="/recipes/new">Добавить рецепт</a></div>
+<form class="panel filters" action="/" method="get">
+    <label>Поиск по названию<input name="q" value="{{ q }}" placeholder="Например, блины"></label>
+    <label>Ингредиент
+        <select name="ingredient_id">
+            <option value="">Все ингредиенты</option>
+            {% for item in ingredients %}
+            <option value="{{ item.id }}" {% if item.id|string == ingredient_id %}selected{% endif %}>{{ item.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>До, минут<input name="max_time" type="number" min="1" value="{{ max_time }}"></label>
+    <button>Найти</button><a href="/">Сбросить</a>
+</form>
+{% if not error %}
+<div class="cards">
+    {% for recipe in recipes %}
+    <article class="panel">
+        <h2><a href="/recipes/{{ recipe.id }}">{{ recipe.name }}</a></h2>
+        <p class="muted">{{ recipe.cooking_time }} мин. · Ингредиентов: {{ recipe.ingredients|length }}</p>
+        <p>{{ recipe.description|truncate(120) }}</p>
+    </article>
+    {% else %}
+    <p>Рецепты не найдены.</p>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
