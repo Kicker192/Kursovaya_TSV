@@ -1,3 +1,5 @@
+import hashlib
+import json
 import math
 import os
 import sqlite3
@@ -58,6 +60,10 @@ class Recipe(BaseModel):
     ingredients: list[Portion]
 
 
+class RecipeUpdate(Recipe):
+    version: str
+
+
 def required(value, label, limit):
     value = value.strip()
     if not value or len(value) > limit:
@@ -108,6 +114,27 @@ def all_recipes(db):
     return recipes
 
 
+def read_recipe(db, recipe_id):
+    recipe_exists(db, recipe_id)
+    row = db.execute("SELECT * FROM recipes WHERE id = ?", (recipe_id,)).fetchone()
+    recipe = dict(row)
+    sql = """
+        SELECT i.id AS ingredient_id, i.name, ri.quantity, ri.unit
+        FROM recipe_ingredients AS ri
+        JOIN ingredients AS i ON i.id = ri.ingredient_id
+        WHERE ri.recipe_id = ?
+        ORDER BY ri.rowid
+    """
+    recipe["ingredients"] = []
+    for row in db.execute(sql, (recipe_id,)):
+        recipe["ingredients"].append(dict(row))
+
+    # Версия вычисляется из содержимого рецепта
+    data = json.dumps(recipe, sort_keys=True, ensure_ascii=False)
+    recipe["version"] = hashlib.sha256(data.encode("utf-8")).hexdigest()
+    return recipe
+
+
 @app.get("/recipes", summary="Список рецептов и фильтры")
 def list_recipes(q: str = "", ingredient_id: int | None = None, max_time: int | None = None):
     if max_time is not None and max_time <= 0:
@@ -142,10 +169,7 @@ def list_recipes(q: str = "", ingredient_id: int | None = None, max_time: int | 
 def get_recipe(recipe_id: int):
     with closing(connect()) as db, db:
         db.execute("BEGIN")
-        recipe = all_recipes(db).get(recipe_id)
-        if recipe is None:
-            raise HTTPException(404, "Рецепт не найден.")
-        return recipe
+        return read_recipe(db, recipe_id)
 
 
 def save_recipe(db, recipe, recipe_id=None):
@@ -182,7 +206,6 @@ def save_recipe(db, recipe, recipe_id=None):
         )
         recipe_id = cursor.lastrowid
     else:
-        recipe_exists(db, recipe_id)
         db.execute(
             "UPDATE recipes SET name = ?, description = ?, cooking_time = ? WHERE id = ?",
             (name, description, recipe.cooking_time, recipe_id),
@@ -194,7 +217,7 @@ def save_recipe(db, recipe, recipe_id=None):
             "INSERT INTO recipe_ingredients VALUES (?, ?, ?, ?)",
             (recipe_id, item.ingredient_id, item.quantity, item.unit.strip()),
         )
-    return all_recipes(db)[recipe_id]
+    return read_recipe(db, recipe_id)
 
 
 @app.post("/recipes", status_code=201, summary="Добавить рецепт")
@@ -205,10 +228,13 @@ def add_recipe(recipe: Recipe):
 
 
 @app.put("/recipes/{recipe_id}", summary="Изменить рецепт и состав")
-def edit_recipe(recipe_id: int, recipe: Recipe):
+def edit_recipe(recipe_id: int, recipe: RecipeUpdate):
     with closing(connect()) as db, db:
         # Замена состава и обновление рецепта проходят в одной транзакции
         db.execute("BEGIN IMMEDIATE")
+        current = read_recipe(db, recipe_id)
+        if current["version"] != recipe.version:
+            raise HTTPException(409, "Рецепт уже изменился. Откройте его заново и повторите изменения.")
         return save_recipe(db, recipe, recipe_id)
 
 
@@ -223,13 +249,27 @@ def delete_recipe(recipe_id: int):
     return {"message": "Рецепт удалён."}
 
 
+def read_ingredients(db):
+    result = []
+    for row in db.execute("SELECT id, name FROM ingredients ORDER BY id"):
+        result.append(dict(row))
+    return result
+
+
 @app.get("/ingredients", summary="Справочник ингредиентов")
 def list_ingredients():
-    result = []
     with closing(connect()) as db:
-        for row in db.execute("SELECT id, name FROM ingredients ORDER BY id"):
-            result.append(dict(row))
-    return result
+        return read_ingredients(db)
+
+
+@app.get("/report-data", summary="Рецепты и ингредиенты для отчёта")
+def report_data():
+    with closing(connect()) as db, db:
+        # Оба списка читаются в одной транзакции
+        db.execute("BEGIN")
+        ingredients = read_ingredients(db)
+        recipes = list(all_recipes(db).values())
+        return {"ingredients": ingredients, "recipes": recipes}
 
 
 @app.get("/ingredients/{ingredient_id}", summary="Получить ингредиент")

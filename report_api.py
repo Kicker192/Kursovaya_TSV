@@ -11,12 +11,11 @@ app = FastAPI(title="API отчётов книги рецептов", redoc_url=
 def report():
     try:
         with httpx.Client(base_url=MAIN_URL, timeout=4) as client:
-            ingredients_response = client.get("/ingredients")
-            ingredients_response.raise_for_status()
-            recipes_response = client.get("/recipes")
-            recipes_response.raise_for_status()
-            ingredients = ingredients_response.json()
-            recipes = recipes_response.json()
+            response = client.get("/report-data")
+            response.raise_for_status()
+            data = response.json()
+            ingredients = data["ingredients"]
+            recipes = data["recipes"]
     except (httpx.HTTPError, ValueError):
         raise HTTPException(502, "Основной сервис недоступен или вернул ошибку.")
 
@@ -33,12 +32,6 @@ def report():
         counted = set()
         for item in recipe["ingredients"]:
             ingredient_id = item["ingredient_id"]
-            if ingredient_id not in counts:
-                counts[ingredient_id] = {
-                    "ingredient_id": ingredient_id,
-                    "name": item["name"],
-                    "recipe_count": 0,
-                }
             if ingredient_id not in counted:
                 counts[ingredient_id]["recipe_count"] += 1
                 counted.add(ingredient_id)

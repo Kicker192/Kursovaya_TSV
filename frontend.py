@@ -26,11 +26,11 @@ NOTICES = {
 }
 
 
-async def api(method, path, data=None, params=None, base_url=None):
+async def api(method, path, data=None, params=None, base_url=None, timeout=6):
     if base_url is None:
         base_url = MAIN_URL
     try:
-        async with httpx.AsyncClient(base_url=base_url, timeout=6) as client:
+        async with httpx.AsyncClient(base_url=base_url, timeout=timeout) as client:
             response = await client.request(method, path, json=data, params=params)
         result = response.json()
     except (httpx.HTTPError, ValueError):
@@ -142,7 +142,7 @@ def recipe_payload(recipe, rows):
 async def submit_recipe(request: Request, recipe_id: int | None = None):
     form = await request.form()
     recipe = {}
-    for field in ("name", "description", "cooking_time"):
+    for field in ("name", "description", "cooking_time", "version"):
         recipe[field] = form.get(field, "")
     ids = form.getlist("ingredient_id")
     quantities = form.getlist("quantity")
@@ -177,7 +177,10 @@ async def submit_recipe(request: Request, recipe_id: int | None = None):
                 raise HTTPException(400, "Строка состава не найдена.")
             rows.pop(number)
         elif command == "save":
-            saved = await api(method, url, data=recipe_payload(recipe, rows))
+            payload = recipe_payload(recipe, rows)
+            if recipe_id is not None:
+                payload["version"] = recipe["version"]
+            saved = await api(method, url, data=payload)
             return redirect(f"/recipes/{saved['id']}", "recipe_saved")
         else:
             raise HTTPException(400, "Неизвестное действие.")
@@ -257,5 +260,5 @@ async def delete_item(request: Request, item_id: int):
 
 @app.get("/report")
 async def report_page(request: Request):
-    report = await api("GET", "/report", base_url=REPORT_URL)
+    report = await api("GET", "/report", base_url=REPORT_URL, timeout=12)
     return page(request, "report.html", report=report)

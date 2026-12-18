@@ -4,9 +4,19 @@
 <h1>{{ title }}</h1>
 {% if not ingredients %}<p>Чтобы заполнить состав, добавьте продукты в <a href="/ingredients" target="_blank" rel="noopener">справочник ингредиентов</a> и нажмите «Добавить строку».</p>{% endif %}
 <form class="panel stack" action="{{ action }}" method="post">
+    {% if recipe.version is defined %}
+    <input type="hidden" name="version" value="{{ recipe.version }}">
+    {% endif %}
     <label>Название<input name="name" value="{{ recipe.name }}" required maxlength="120"></label>
     <label>Приготовление<textarea name="description" rows="6" required maxlength="10000">{{ recipe.description }}</textarea></label>
     <label>Время, минут<input name="cooking_time" type="number" min="1" value="{{ recipe.cooking_time }}" required></label>
+    <div class="actions">
+        <button type="submit" name="command" value="save">Сохранить</button>
+        <a href="/">Отмена</a>
+        {% if recipe.version %}
+        <a href="{{ action }}">Открыть актуальную версию</a>
+        {% endif %}
+    </div>
     <h2>Состав</h2>
     {% for row in rows %}
     <fieldset class="portion">
@@ -41,9 +51,7 @@
     </fieldset>
     {% endfor %}
     <div class="actions">
-        <button name="command" value="save">Сохранить</button>
         <button class="secondary" name="command" value="add" formnovalidate>Добавить строку</button>
-        <a href="/">Отмена</a>
     </div>
 </form>
 {% endblock %}
